@@ -29,7 +29,7 @@
 //
 extern EDKII_PI_MM_CPU_DRIVER_EP_PROTOCOL  mPiMmCpuDriverEpProtocol;
 
-#ifdef MM_FUZZ_CALIBRATE
+#ifndef DISABLE_HEAP_GUARD
 //
 // Dynamic HeapGuard (defined in EventHandle.c): installs wrappers over the MM
 // pool allocator at boot; guarding activates per MM_COMMUNICATE call.
@@ -144,8 +144,8 @@ StandaloneMmCpuInitialize (
     goto ErrorHandler;
   }
 
- #ifdef MM_FUZZ_CALIBRATE
-  // Install the dynamic HeapGuard pool wrappers (fuzzing build).
+ #ifndef DISABLE_HEAP_GUARD
+  // Install the dynamic HeapGuard pool wrappers (on by default; disable with DISABLE_HEAP_GUARD=1).
   SetupHeapGuard ();
  #endif
 

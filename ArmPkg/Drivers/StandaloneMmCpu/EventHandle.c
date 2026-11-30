@@ -15,7 +15,7 @@
 #include <Library/BaseMemoryLib.h>
 #include <Library/DebugLib.h>
 #include <Library/HobLib.h>
-#ifdef MM_FUZZ_CALIBRATE
+#ifndef DISABLE_HEAP_GUARD
   #include <Library/StandaloneMmMmuLib.h>
 #endif
 
@@ -57,7 +57,7 @@ EDKII_PI_MM_CPU_DRIVER_EP_PROTOCOL  mPiMmCpuDriverEpProtocol = {
 STATIC EFI_MM_ENTRY_POINT            mMmEntryPoint      = NULL;
 STATIC CONST ARM_MM_HANDLER_CONTEXT  *mMmHandlerContext = NULL;
 
-#ifdef MM_FUZZ_CALIBRATE
+#ifndef DISABLE_HEAP_GUARD
 //
 // Dynamic HeapGuard: we wrap the MM pool allocator so that, while an
 // MM_COMMUNICATE call is being serviced, EVERY MmAllocatePool allocation is
@@ -239,7 +239,7 @@ PiMmStandaloneMmCpuDriverEntry (
   // afterwards (keeps the NULL-check and the next call valid); the root MMI
   // handler reads mGuidedEventContext.
   FixedCtx = mGuidedEventContext;
- #ifdef MM_FUZZ_CALIBRATE
+ #ifndef DISABLE_HEAP_GUARD
   // Turn on HeapGuard for the whole call: CommBuffer and every allocation the
   // handler makes via MmAllocatePool get a trailing no-access guard page.
   mHgActive = TRUE;
@@ -251,7 +251,7 @@ PiMmStandaloneMmCpuDriverEntry (
                          );
   if (EFI_ERROR (AllocStatus)) {
     mGuidedEventContext = FixedCtx;
-   #ifdef MM_FUZZ_CALIBRATE
+   #ifndef DISABLE_HEAP_GUARD
     mHgActive = FALSE;
    #endif
     return EFI_OUT_OF_RESOURCES;
@@ -286,7 +286,7 @@ PiMmStandaloneMmCpuDriverEntry (
   CopyMem ((VOID *)CommBufferAddr, (CONST VOID *)mGuidedEventContext, CommBufferSize);
   mMmst->MmFreePool (mGuidedEventContext);
   mGuidedEventContext = FixedCtx;
- #ifdef MM_FUZZ_CALIBRATE
+ #ifndef DISABLE_HEAP_GUARD
   mHgActive = FALSE;
  #endif
 
