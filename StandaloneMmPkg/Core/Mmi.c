@@ -403,6 +403,12 @@ MmiHandlerRegister (
     MmDriverGuidForAddress ((UINTN)RETURN_ADDRESS (0))
     ));
 
+  if ((HandlerType != NULL) && (mInitializingClosedMm != NULL) &&
+      (MmDriverGuidForAddress ((UINTN)RETURN_ADDRESS (0)) == mInitializingClosedMm))
+  {
+    DEBUG ((DEBUG_INFO, "MODLOAD: closed_mm init module=%g registered handler=%g\n", mInitializingClosedMm, HandlerType));
+  }
+
   *DispatchHandle = (EFI_HANDLE)MmiHandler;
 
   return EFI_SUCCESS;

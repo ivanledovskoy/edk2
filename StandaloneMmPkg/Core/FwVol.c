@@ -22,7 +22,8 @@ MmAddToDriverList (
   IN UINTN                       Pe32DataSize,
   IN VOID                        *Depex,
   IN UINTN                       DepexSize,
-  IN EFI_GUID                    *DriverName
+  IN EFI_GUID                    *DriverName,
+  IN BOOLEAN                     ClosedMm
   );
 
 BOOLEAN
@@ -66,6 +67,9 @@ MmCoreFfsFindMmDriver (
   EFI_FFS_FILE_HEADER         *FileHeader;
   VOID                        *Pe32Data;
   UINTN                       Pe32DataSize;
+  VOID                        *Origin;
+  UINTN                       OriginSize;
+  BOOLEAN                     ClosedMm;
   VOID                        *Depex;
   UINTN                       DepexSize;
   EFI_COMMON_SECTION_HEADER   *Section;
@@ -228,7 +232,10 @@ MmCoreFfsFindMmDriver (
       }
 
       if (!EFI_ERROR (Status)) {
-        MmAddToDriverList (FwVolHeader, Pe32Data, Pe32DataSize, Depex, DepexSize, &FileHeader->Name);
+        ClosedMm = !EFI_ERROR (FfsFindSectionData (EFI_SECTION_RAW, FileHeader, &Origin, &OriginSize)) &&
+                   (OriginSize == sizeof ("closed_mm\n") - 1) &&
+                   (CompareMem (Origin, "closed_mm\n", OriginSize) == 0);
+        MmAddToDriverList (FwVolHeader, Pe32Data, Pe32DataSize, Depex, DepexSize, &FileHeader->Name, ClosedMm);
       }
     }
   } while (!EFI_ERROR (Status));

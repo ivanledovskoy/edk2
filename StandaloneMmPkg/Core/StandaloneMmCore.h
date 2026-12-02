@@ -52,6 +52,7 @@
 #include "StandaloneMmCorePrivateData.h"
 
 extern EFI_MM_SYSTEM_TABLE  *mMemoryAllocationMmst;
+extern CONST EFI_GUID       *mInitializingClosedMm;
 
 //
 // Used to build a table of MMI Handlers that the MM Core registers
@@ -89,6 +90,7 @@ typedef struct {
   BOOLEAN                       Dependent;
   BOOLEAN                       Scheduled;
   BOOLEAN                       Initialized;
+  BOOLEAN                       ClosedMm;
   BOOLEAN                       DepexProtocolError;
 
   EFI_HANDLE                    ImageHandle;

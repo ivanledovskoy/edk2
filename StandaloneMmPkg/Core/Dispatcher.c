@@ -102,6 +102,8 @@ MmInsertOnScheduledQueueWhileProcessingBeforeAndAfter (
 //
 LIST_ENTRY  mDiscoveredList = INITIALIZE_LIST_HEAD_VARIABLE (mDiscoveredList);
 
+CONST EFI_GUID  *mInitializingClosedMm;
+
 CONST EFI_GUID *
 MmDriverGuidForAddress (
   IN UINTN  Address
@@ -573,11 +575,12 @@ MmDispatcher (
         continue;
       }
 
+ #endif
+      mInitializingClosedMm = DriverEntry->ClosedMm ? &DriverEntry->FileName : NULL;
       Status = ((MM_IMAGE_ENTRY_POINT)(UINTN)DriverEntry->ImageEntryPoint)(DriverEntry->ImageHandle, &gMmCoreMmst);
-
+      mInitializingClosedMm = NULL;
+ #ifdef MM_FUZZ_CALIBRATE
       MmCalCall (MM_CAL_CMD_LOAD_POST, (UINT64)(UINTN)&DriverEntry->FileName, (UINT64)Status);
- #else
-      Status = ((MM_IMAGE_ENTRY_POINT)(UINTN)DriverEntry->ImageEntryPoint)(DriverEntry->ImageHandle, &gMmCoreMmst);
  #endif
       PERF_START_IMAGE_END (DriverEntry->ImageHandle);
       if (EFI_ERROR (Status)) {
@@ -815,7 +818,8 @@ MmAddToDriverList (
   IN UINTN                       Pe32DataSize,
   IN VOID                        *Depex,
   IN UINTN                       DepexSize,
-  IN EFI_GUID                    *DriverName
+  IN EFI_GUID                    *DriverName,
+  IN BOOLEAN                     ClosedMm
   )
 {
   EFI_MM_DRIVER_ENTRY  *DriverEntry;
@@ -829,6 +833,7 @@ MmAddToDriverList (
   DriverEntry = AllocateZeroPool (sizeof (EFI_MM_DRIVER_ENTRY));
   ASSERT (DriverEntry != NULL);
 
+  DriverEntry->ClosedMm  = ClosedMm;
   DriverEntry->Signature = EFI_MM_DRIVER_ENTRY_SIGNATURE;
   CopyGuid (&DriverEntry->FileName, DriverName);
   DriverEntry->FwVolHeader  = FwVolHeader;
