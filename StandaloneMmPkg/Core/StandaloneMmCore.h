@@ -599,6 +599,12 @@ MmiManage (
   IN OUT UINTN           *CommBufferSize  OPTIONAL
   );
 
+/** Return the FFS GUID of the dispatched image containing Address, if known. **/
+CONST EFI_GUID *
+MmDriverGuidForAddress (
+  IN UINTN  Address
+  );
+
 /**
   Registers a handler to execute within MM.
 

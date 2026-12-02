@@ -396,6 +396,13 @@ MmiHandlerRegister (
   MmiHandler->MmiEntry  = MmiEntry;
   InsertTailList (List, &MmiHandler->Link);
 
+  DEBUG ((
+    DEBUG_INFO,
+    "MODLOAD: registered MM handler type=%g module=%g\n",
+    HandlerType,
+    MmDriverGuidForAddress ((UINTN)RETURN_ADDRESS (0))
+    ));
+
   *DispatchHandle = (EFI_HANDLE)MmiHandler;
 
   return EFI_SUCCESS;

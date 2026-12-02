@@ -102,6 +102,26 @@ MmInsertOnScheduledQueueWhileProcessingBeforeAndAfter (
 //
 LIST_ENTRY  mDiscoveredList = INITIALIZE_LIST_HEAD_VARIABLE (mDiscoveredList);
 
+CONST EFI_GUID *
+MmDriverGuidForAddress (
+  IN UINTN  Address
+  )
+{
+  LIST_ENTRY           *Link;
+  EFI_MM_DRIVER_ENTRY  *Driver;
+
+  for (Link = GetFirstNode (&mDiscoveredList); !IsNull (&mDiscoveredList, Link); Link = GetNextNode (&mDiscoveredList, Link)) {
+    Driver = CR (Link, EFI_MM_DRIVER_ENTRY, Link, EFI_MM_DRIVER_ENTRY_SIGNATURE);
+    if ((Address >= Driver->ImageBuffer) &&
+        (Address - Driver->ImageBuffer < EFI_PAGES_TO_SIZE (Driver->NumberOfPage)))
+    {
+      return &Driver->FileName;
+    }
+  }
+
+  return NULL;
+}
+
 //
 // Queue of drivers that are ready to dispatch. This queue is a subset of the
 // mDiscoveredList.list of EFI_MM_DRIVER_ENTRY.
